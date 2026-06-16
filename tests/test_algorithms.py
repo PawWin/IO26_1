@@ -2,8 +2,8 @@ from __future__ import annotations
 
 import pytest
 
-from projekt_juszczuk.algorithms import run_ae, run_de
-from projekt_juszczuk.functions import get_function
+from evolution.algorithms import run_ae, run_de
+from evolution.functions import get_function
 
 
 @pytest.mark.parametrize("runner", [run_ae, run_de])
@@ -36,4 +36,3 @@ def test_same_seed_is_repeatable(runner) -> None:
 
     assert [stats.best for stats in left] == [stats.best for stats in right]
     assert [stats.best_vector for stats in left] == [stats.best_vector for stats in right]
-

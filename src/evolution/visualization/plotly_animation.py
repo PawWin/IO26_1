@@ -4,8 +4,8 @@ from pathlib import Path
 
 import plotly.graph_objects as go
 
-from projekt_juszczuk.functions.base import BenchmarkFunction
-from projekt_juszczuk.individual import IterationStats
+from evolution.functions.base import BenchmarkFunction
+from evolution.individual import IterationStats
 
 
 def _frame_title(algorithm: str, function_name: str, stats: IterationStats) -> str:
@@ -30,13 +30,35 @@ def write_3d_animation(
     path.parent.mkdir(parents=True, exist_ok=True)
     first = history[0]
     fixed_x3 = min(max(0.0, function.lower_bound), function.upper_bound)
+    surface_lower_bound = (
+        function.lower_bound if function.surface_lower_bound is None else function.surface_lower_bound
+    )
+    surface_upper_bound = (
+        function.upper_bound if function.surface_upper_bound is None else function.surface_upper_bound
+    )
+    surface_y_lower_bound = (
+        surface_lower_bound if function.surface_y_lower_bound is None else function.surface_y_lower_bound
+    )
+    surface_y_upper_bound = (
+        surface_upper_bound if function.surface_y_upper_bound is None else function.surface_y_upper_bound
+    )
 
-    x_values = _linspace(function.lower_bound, function.upper_bound, surface_resolution)
-    y_values = _linspace(function.lower_bound, function.upper_bound, surface_resolution)
+    def surface_value(x1: float, x2: float) -> float:
+        if function.surface_evaluate is not None:
+            return function.surface_evaluate(x1, x2)
+        return function.evaluate([x1, x2, fixed_x3])
+
+    x_values = _linspace(surface_lower_bound, surface_upper_bound, surface_resolution)
+    y_values = _linspace(surface_y_lower_bound, surface_y_upper_bound, surface_resolution)
     surface_z = [
-        [function.evaluate([x_value, y_value, fixed_x3]) for x_value in x_values]
+        [surface_value(x_value, y_value) for x_value in x_values]
         for y_value in y_values
     ]
+    zaxis_title = (
+        "f(x1, x2)"
+        if function.surface_evaluate is not None
+        else f"f(x1, x2, x3={fixed_x3:.4g})"
+    )
 
     surface = go.Surface(
         x=x_values,
@@ -52,7 +74,7 @@ def write_3d_animation(
 
     def scatter_for(stats: IterationStats) -> go.Scatter3d:
         projected_fitness = [
-            function.evaluate([individual[0], individual[1], fixed_x3])
+            surface_value(individual[0], individual[1])
             for individual in stats.population
         ]
         return go.Scatter3d(
@@ -103,9 +125,9 @@ def write_3d_animation(
     figure.update_layout(
         title=_frame_title(algorithm, function.name, first),
         scene={
-            "xaxis": {"title": "x1", "range": [function.lower_bound, function.upper_bound]},
-            "yaxis": {"title": "x2", "range": [function.lower_bound, function.upper_bound]},
-            "zaxis": {"title": f"f(x1, x2, x3={fixed_x3:.4g})"},
+            "xaxis": {"title": "x1", "range": [surface_lower_bound, surface_upper_bound]},
+            "yaxis": {"title": "x2", "range": [surface_y_lower_bound, surface_y_upper_bound]},
+            "zaxis": {"title": zaxis_title},
             "camera": {"eye": {"x": 1.6, "y": 1.6, "z": 0.9}},
         },
         legend={"orientation": "h"},

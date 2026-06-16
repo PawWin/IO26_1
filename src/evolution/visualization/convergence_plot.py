@@ -4,7 +4,7 @@ from pathlib import Path
 
 import plotly.graph_objects as go
 
-from projekt_juszczuk.individual import IterationStats
+from evolution.individual import IterationStats
 
 
 def write_convergence_plot(

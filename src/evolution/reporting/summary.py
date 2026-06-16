@@ -4,7 +4,7 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
-from projekt_juszczuk.individual import IterationStats
+from evolution.individual import IterationStats
 
 
 @dataclass(frozen=True)

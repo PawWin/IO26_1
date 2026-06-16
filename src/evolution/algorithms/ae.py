@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from random import Random
 
-from projekt_juszczuk.functions.base import BenchmarkFunction, validate_dimensions
-from projekt_juszczuk.individual import IterationStats, Population, build_stats, clip_vector, random_vector
+from evolution.functions.base import BenchmarkFunction, validate_dimensions
+from evolution.individual import IterationStats, Population, build_stats, clip_vector, random_vector
 
 
 def _evaluate_population(function: BenchmarkFunction, population: Population) -> list[float]:

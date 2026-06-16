@@ -34,6 +34,12 @@ uv run python main.py simulate --algorithm de --function rastrigin --seed 123
 
 The simulation always uses three dimensions. The generated HTML contains a Plotly.js surface plot of the function slice `f(x1, x2, fixed_x3)` and animated population points moving over that shape. Point color represents the actual full 3D fitness, and hover text shows `x1`, `x2`, `x3`, actual fitness, and projected surface fitness.
 
+Generate animations for every function and both algorithms:
+
+```bash
+uv run python main.py simulate --algorithm all --function all --seed 123
+```
+
 For a denser or lighter surface grid:
 
 ```bash

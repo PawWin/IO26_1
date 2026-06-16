@@ -3,11 +3,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from projekt_juszczuk.algorithms import run_ae, run_de
-from projekt_juszczuk.functions import FUNCTIONS, get_function, validate_dimensions
-from projekt_juszczuk.individual import IterationStats
-from projekt_juszczuk.reporting import SummaryRow, summarize_runs, write_history_csv, write_summary_csv
-from projekt_juszczuk.visualization import write_3d_animation, write_convergence_plot
+from evolution.algorithms import run_ae, run_de
+from evolution.functions import FUNCTIONS, get_function, validate_dimensions
+from evolution.individual import IterationStats
+from evolution.reporting import SummaryRow, summarize_runs, write_history_csv, write_summary_csv
+from evolution.visualization import write_3d_animation, write_convergence_plot
 
 
 def _seed_for(base_seed: int | None, repeat_index: int, algorithm_offset: int) -> int | None:
@@ -19,6 +19,12 @@ def _seed_for(base_seed: int | None, repeat_index: int, algorithm_offset: int) -
 def _function_names(selected: str) -> list[str]:
     if selected == "all":
         return list(FUNCTIONS)
+    return [selected]
+
+
+def _algorithm_names(selected: str) -> list[str]:
+    if selected == "all":
+        return ["ae", "de"]
     return [selected]
 
 
@@ -112,30 +118,37 @@ def run_command(args: argparse.Namespace) -> None:
 
 
 def simulate_command(args: argparse.Namespace) -> None:
-    function = get_function(args.function)
     dimensions = 3
-    history = _run_algorithm(
-        args.algorithm,
-        args.function,
-        dimensions,
-        args.iterations,
-        args.population,
-        args.seed,
-    )
-    if args.output is None:
-        seed_label = "none" if args.seed is None else str(args.seed)
-        output_path = Path("results") / "animations" / f"{args.function}_{args.algorithm}_3d_seed{seed_label}.html"
-    else:
-        output_path = Path(args.output)
+    functions = _function_names(args.function)
+    algorithms = _algorithm_names(args.algorithm)
+    output_is_file = args.output is not None and len(functions) == 1 and len(algorithms) == 1
 
-    write_3d_animation(
-        output_path,
-        history,
-        args.algorithm,
-        function,
-        args.surface_resolution,
-    )
-    print(f"Animation written to: {output_path}")
+    for function_name in functions:
+        function = get_function(function_name)
+        for algorithm in algorithms:
+            history = _run_algorithm(
+                algorithm,
+                function_name,
+                dimensions,
+                args.iterations,
+                args.population,
+                args.seed,
+            )
+            if output_is_file:
+                output_path = Path(args.output)
+            else:
+                output_dir = Path(args.output) if args.output is not None else Path("results") / "animations"
+                seed_label = "none" if args.seed is None else str(args.seed)
+                output_path = output_dir / f"{function_name}_{algorithm}_3d_seed{seed_label}.html"
+
+            write_3d_animation(
+                output_path,
+                history,
+                algorithm,
+                function,
+                args.surface_resolution,
+            )
+            print(f"Animation written to: {output_path}")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -154,8 +167,8 @@ def build_parser() -> argparse.ArgumentParser:
     run_parser.set_defaults(handler=run_command)
 
     simulate_parser = subparsers.add_parser("simulate", help="Generate a Plotly.js 3D population animation.")
-    simulate_parser.add_argument("--algorithm", choices=["ae", "de"], default="de")
-    simulate_parser.add_argument("--function", choices=sorted(FUNCTIONS), default="rastrigin")
+    simulate_parser.add_argument("--algorithm", choices=["all", "ae", "de"], default="de")
+    simulate_parser.add_argument("--function", choices=function_choices, default="rastrigin")
     simulate_parser.add_argument("--iterations", type=int, default=100)
     simulate_parser.add_argument("--population", type=int, default=40)
     simulate_parser.add_argument("--seed", type=int)

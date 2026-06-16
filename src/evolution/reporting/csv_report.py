@@ -4,7 +4,7 @@ import csv
 import json
 from pathlib import Path
 
-from projekt_juszczuk.individual import IterationStats
+from evolution.individual import IterationStats
 
 
 def write_history_csv(path: Path, history: list[IterationStats]) -> None:

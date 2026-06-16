@@ -14,6 +14,11 @@ class BenchmarkFunction:
     lower_bound: float
     upper_bound: float
     evaluate: Callable[[list[float]], float]
+    surface_lower_bound: float | None = None
+    surface_upper_bound: float | None = None
+    surface_y_lower_bound: float | None = None
+    surface_y_upper_bound: float | None = None
+    surface_evaluate: Callable[[float, float], float] | None = None
 
 
 def validate_vector(vector: list[float]) -> None:
@@ -29,4 +34,3 @@ def validate_dimensions(dimensions: int) -> None:
         raise ValueError(
             f"Dimension must satisfy {MIN_DIMENSIONS} <= n < {MAX_DIMENSIONS_EXCLUSIVE}, got {dimensions}."
         )
-

@@ -14,6 +14,7 @@ FUNCTION = BenchmarkFunction(
     name="zakharov",
     lower_bound=-5.0,
     upper_bound=10.0,
+    surface_lower_bound=-10.0,
+    surface_upper_bound=10.0,
     evaluate=evaluate,
 )
-
