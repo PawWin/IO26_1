@@ -7,7 +7,13 @@ from evolution.algorithms import run_ae, run_de
 from evolution.functions import FUNCTIONS, get_function, validate_dimensions
 from evolution.individual import IterationStats
 from evolution.reporting import SummaryRow, summarize_runs, write_history_csv, write_summary_csv
-from evolution.visualization import write_3d_animation, write_convergence_plot
+from evolution.visualization import (
+    SimulationReportEntry,
+    write_3d_animation,
+    write_3d_animation_report,
+    write_convergence_plot,
+    write_simulation_report,
+)
 
 
 def _seed_for(base_seed: int | None, repeat_index: int, algorithm_offset: int) -> int | None:
@@ -118,10 +124,13 @@ def run_command(args: argparse.Namespace) -> None:
 
 
 def simulate_command(args: argparse.Namespace) -> None:
-    dimensions = 3
+    animation_dimensions = 3
+    fitness_dimensions = 2
     functions = _function_names(args.function)
     algorithms = _algorithm_names(args.algorithm)
     output_is_file = args.output is not None and len(functions) == 1 and len(algorithms) == 1
+    report_entries: list[SimulationReportEntry] = []
+    report_dir = Path(args.output) if args.output is not None and not output_is_file else Path("results") / "animations"
 
     for function_name in functions:
         function = get_function(function_name)
@@ -129,26 +138,58 @@ def simulate_command(args: argparse.Namespace) -> None:
             history = _run_algorithm(
                 algorithm,
                 function_name,
-                dimensions,
+                animation_dimensions,
                 args.iterations,
                 args.population,
                 args.seed,
             )
+            fitness_history = _run_algorithm(
+                algorithm,
+                function_name,
+                fitness_dimensions,
+                args.iterations,
+                args.population,
+                args.seed,
+            )
+            report_entries.append(
+                SimulationReportEntry(
+                    algorithm=algorithm,
+                    function=function,
+                    history=history,
+                    surface_resolution=args.surface_resolution,
+                    fitness_history=fitness_history,
+                    fitness_dimensions=fitness_dimensions,
+                    animation_dimensions=animation_dimensions,
+                )
+            )
             if output_is_file:
                 output_path = Path(args.output)
+                write_3d_animation_report(
+                    output_path,
+                    history,
+                    algorithm,
+                    function,
+                    args.surface_resolution,
+                    fitness_history,
+                    fitness_dimensions,
+                )
+                print(f"Simulation report written to: {output_path}")
             else:
-                output_dir = Path(args.output) if args.output is not None else Path("results") / "animations"
                 seed_label = "none" if args.seed is None else str(args.seed)
-                output_path = output_dir / f"{function_name}_{algorithm}_3d_seed{seed_label}.html"
+                output_path = report_dir / f"{function_name}_{algorithm}_3d_seed{seed_label}.html"
+                write_3d_animation(
+                    output_path,
+                    history,
+                    algorithm,
+                    function,
+                    args.surface_resolution,
+                )
+                print(f"Animation written to: {output_path}")
 
-            write_3d_animation(
-                output_path,
-                history,
-                algorithm,
-                function,
-                args.surface_resolution,
-            )
-            print(f"Animation written to: {output_path}")
+    if not output_is_file:
+        report_path = report_dir / "simulation_report.html"
+        write_simulation_report(report_path, report_entries)
+        print(f"Simulation report written to: {report_path}")
 
 
 def build_parser() -> argparse.ArgumentParser:

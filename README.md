@@ -1,52 +1,41 @@
-# Projekt Juszczuk: AE vs DE
+# Algorytmy ewolucyjne: AE vs DE
 
-Manual implementation of an evolutionary algorithm (AE) and differential evolution (DE) for n-dimensional benchmark functions. The program reports per-iteration statistics and exports interactive Plotly.js HTML visualizations.
+Implementacja algorytmu ewolucyjnego (AE) oraz ewolucji różnicowej (DE) dla n-wymiarowych funkcji testowych. Program raportuje statystyki dla każdej iteracji i eksportuje interaktywne wizualizacje HTML w Plotly.js.
+Wykres zbieżności zawiera osobne panele dla best fitness, mean fitness oraz worst fitness.
 
-## Setup
+## Konfiguracja
 
 ```bash
 uv sync
 ```
 
-## Run all experiments
+## Uruchomienie wszystkich eksperymentów
 
 ```bash
-uv run python main.py run --function all --dimensions 10
+uv run python main.py run --function all --dimensions 2
 ```
 
-## Run one experiment
+## Uruchomienie jednego eksperymentu
 
 ```bash
-uv run python main.py run --function rastrigin --dimensions 10 --seed 123
+uv run python main.py run --function rastrigin --dimensions 2 --seed 123
 ```
 
-The installed script also works:
-
-```bash
-uv run projekt-juszczuk run --function all --dimensions 10
-```
-
-## Generate a 3D Plotly.js animation
+## Generowanie animacji 3D w Plotly.js
 
 ```bash
 uv run python main.py simulate --algorithm de --function rastrigin --seed 123
 ```
 
-The simulation always uses three dimensions. The generated HTML contains a Plotly.js surface plot of the function slice `f(x1, x2, fixed_x3)` and animated population points moving over that shape. Point color represents the actual full 3D fitness, and hover text shows `x1`, `x2`, `x3`, actual fitness, and projected surface fitness.
+Symulacja zawsze używa trzech wymiarów. Wygenerowany plik HTML zawiera wykres powierzchniowy Plotly.js dla przekroju funkcji `f(x1, x2, fixed_x3)` oraz animowane punkty populacji poruszające się po tej powierzchni.
 
-Generate animations for every function and both algorithms:
+Wygenerowanie animacji dla każdej funkcji i obu algorytmów:
 
 ```bash
 uv run python main.py simulate --algorithm all --function all --seed 123
 ```
 
-For a denser or lighter surface grid:
-
-```bash
-uv run python main.py simulate --algorithm de --function rastrigin --surface-resolution 80
-```
-
-## Outputs
+## Wyniki
 
 ```text
 results/
@@ -57,37 +46,35 @@ results/
     rastrigin_10d_convergence.html
   animations/
     rastrigin_de_3d_seed123.html
+    simulation_report.html
   summary.csv
 ```
 
-Raw CSV columns:
+Kolumny surowego pliku CSV:
 
 ```text
 iteration,best,average,worst,best_vector
 ```
 
-Summary CSV columns:
+Kolumny podsumowującego pliku CSV:
 
 ```text
 function,dimensions,algorithm,repeats,best_value,mean_final_value,worst_final_value,seed_start
 ```
 
-## Functions
+## Funkcje
 
-All functions are minimized and support dimensions `3 <= n < 50`.
+Wszystkie funkcje są minimalizowane i obsługują wymiary `2 <= n < 50`.
 
-- `rotated_hyper_ellipsoid`: cumulative squared coordinates.
-- `zakharov`: squared norm plus second and fourth powers of a weighted coordinate sum.
-- `michalewicz`: multimodal sine-based function using `m = 10`.
-- `rastrigin`: multimodal quadratic/cosine benchmark.
-- `rosenbrock`: curved valley benchmark with optimum at `[1, ..., 1]`.
+- `rotated_hyper_ellipsoid`: skumulowane kwadraty współrzędnych.
+- `zakharov`: norma kwadratowa oraz druga i czwarta potęga ważonej sumy współrzędnych.
+- `michalewicz`: multimodalna funkcja oparta na sinusie, używająca `m = 10`.
+- `rastrigin`: multimodalna funkcja kwadratowo-kosinusowa.
+- `rosenbrock`: funkcja z zakrzywioną doliną i optimum w `[1, ..., 1]`.
 
-`Cross-in-Tray` and `Six-Hump Camel` were not implemented because they are standard 2D functions and the assignment requires n-dimensional support for `n >= 3`. They were replaced by `Rastrigin` and `Rosenbrock`.
+## Algorytmy
 
-## Algorithms
+AE używa selekcji turniejowej, krzyżowania arytmetycznego, mutacji Gaussowskiej, przycinania do ograniczeń oraz selekcji elitarnej typu `(mu + lambda)`: po ocenie dzieci najlepsze osobniki z połączonej populacji rodziców i dzieci przechodzą do kolejnego pokolenia.
 
-AE uses tournament selection, arithmetic crossover, Gaussian mutation, clipping to bounds, and elitism.
+DE używa wariantu `DE/rand/1/bin` z `F = 0.8` oraz `CR = 0.9`.
 
-DE uses the `DE/rand/1/bin` variant with `F = 0.8` and `CR = 0.9`.
-
-No ready-made evolutionary, differential evolution, `numpy`, or `scipy` implementations are used. Plotly is used only to export visualization HTML.

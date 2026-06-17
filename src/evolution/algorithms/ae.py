@@ -11,7 +11,7 @@ def _evaluate_population(function: BenchmarkFunction, population: Population) ->
 
 
 def _tournament_select(population: Population, fitness_values: list[float], tournament_size: int, rng: Random) -> list[float]:
-    selected_indexes = [rng.randrange(len(population)) for _ in range(tournament_size)]
+    selected_indexes = rng.sample(range(len(population)), tournament_size)
     winner_index = min(selected_indexes, key=lambda index: fitness_values[index])
     return list(population[winner_index])
 
@@ -59,8 +59,7 @@ def run_ae(
         raise ValueError("AE population size must be at least 2.")
 
     rng = Random(seed)
-    elite_size = elite_size if elite_size is not None else max(1, population_size // 20)
-    elite_size = min(max(1, elite_size), population_size)
+    forced_elite_size = 0 if elite_size is None else min(max(0, elite_size), population_size)
     tournament_size = min(max(1, tournament_size), population_size)
     mutation_rate = mutation_rate if mutation_rate is not None else 1.0 / dimensions
     search_range = function.upper_bound - function.lower_bound
@@ -74,28 +73,45 @@ def run_ae(
     history = [build_stats(0, population, fitness_values)]
 
     for iteration in range(1, iterations + 1):
-        ranked_indexes = sorted(range(population_size), key=lambda index: fitness_values[index])
-        next_population = [list(population[index]) for index in ranked_indexes[:elite_size]]
+        parents = [
+            _tournament_select(population, fitness_values, tournament_size, rng)
+            for _ in range(population_size)
+        ]
+        paired_parents = list(parents)
+        rng.shuffle(paired_parents)
 
-        while len(next_population) < population_size:
-            parent_a = _tournament_select(population, fitness_values, tournament_size, rng)
-            parent_b = _tournament_select(population, fitness_values, tournament_size, rng)
+        children: Population = []
+        for parent_a, parent_b in zip(parents, paired_parents):
             if rng.random() < crossover_rate:
                 child = _crossover(parent_a, parent_b, rng)
             else:
                 child = list(parent_a)
-            child = _mutate(
-                child,
-                mutation_rate,
-                mutation_sigma,
-                function.lower_bound,
-                function.upper_bound,
-                rng,
+            children.append(
+                _mutate(
+                    child,
+                    mutation_rate,
+                    mutation_sigma,
+                    function.lower_bound,
+                    function.upper_bound,
+                    rng,
+                )
             )
-            next_population.append(child)
 
-        population = next_population
-        fitness_values = _evaluate_population(function, population)
+        children_fitness = _evaluate_population(function, children)
+        combined_population = population + children
+        combined_fitness = fitness_values + children_fitness
+        survivor_indexes = sorted(range(len(combined_population)), key=lambda index: combined_fitness[index])[:population_size]
+        if forced_elite_size:
+            elite_indexes = sorted(range(population_size), key=lambda index: fitness_values[index])[:forced_elite_size]
+            elite_index_set = set(elite_indexes)
+            survivor_indexes = elite_indexes + [
+                index
+                for index in survivor_indexes
+                if index not in elite_index_set
+            ][: population_size - forced_elite_size]
+
+        population = [list(combined_population[index]) for index in survivor_indexes]
+        fitness_values = [combined_fitness[index] for index in survivor_indexes]
         history.append(build_stats(iteration, population, fitness_values))
 
     return history

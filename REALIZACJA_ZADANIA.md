@@ -1,16 +1,16 @@
-# Realizacja zadania 1 - Algorytmy ewolucyjne
+# Zadanie 1 - Algorytmy ewolucyjne
 
 ## Osoba realizujaca projekt
 
 Projekt realizowany indywidualnie.
 
-Autor: PawWin
+Autor: Paweł Winkler
 
 ## Krotki opis zadania
 
-Celem projektu bylo przygotowanie programu porownujacego klasyczny algorytm ewolucyjny (AE) oraz ewolucje roznicowa (DE) dla funkcji testowych w przestrzeni n-wymiarowej. Implementacja nie korzysta z gotowych bibliotek algorytmow ewolucyjnych ani bibliotek optymalizacyjnych.
+Celem projektu bylo przygotowanie programu porownujacego klasyczny algorytm ewolucyjny (AE) oraz ewolucje roznicowa (DE) dla funkcji testowych w przestrzeni n-wymiarowej.
 
-Program obsluguje piec funkcji celu dla liczby wymiarow `3 <= n < 50`:
+Program obsluguje pięć funkcji celu dla liczby wymiarow `2 <= n < 50`:
 
 - Rotated Hyper-Ellipsoid,
 - Zakharov,
@@ -25,13 +25,15 @@ Dla kazdej funkcji wykonywane sa eksperymenty AE i DE. W kazdej iteracji zapisyw
 Projekt zostal podzielony na kilka czesci:
 
 - `functions` - definicje funkcji testowych oraz walidacja liczby wymiarow,
-- `algorithms` - reczna implementacja AE oraz DE,
+- `algorithms` - implementacja AE oraz DE,
 - `individual` - reprezentacja osobnika, populacji i statystyk iteracji,
 - `reporting` - zapis historii iteracji oraz podsumowan do plikow CSV,
 - `visualization` - generowanie wykresow zbieznosci i animacji 3D,
 - `cli` - interfejs uruchamiany z linii polecen.
 
-Osobnik jest reprezentowany jako lista liczb rzeczywistych. Dlugosc listy odpowiada liczbie wymiarow zadania. Populacja jest lista osobnikow, a kazdy osobnik jest oceniany przez wybrana funkcje celu. Wszystkie funkcje sa minimalizowane, dlatego lepsze rozwiazanie oznacza mniejsza wartosc funkcji.
+Implementacje funkcji testowych zostaly przygotowane na podstawie ich implementacji w MATLAB-ie, a nastepnie dostosowane do programu w Pythonie i obslugi dowolnej liczby wymiarow z wymaganego zakresu.
+
+Osobnik jest reprezentowany jako lista liczb rzeczywistych. Dlugosc listy odpowiada liczbie wymiarow zadania.
 
 Algorytm AE wykorzystuje:
 
@@ -40,7 +42,8 @@ Algorytm AE wykorzystuje:
 - krzyzowanie arytmetyczne,
 - mutacje Gaussa,
 - ograniczanie wartosci genow do dopuszczalnego zakresu,
-- elityzm, czyli przenoszenie najlepszych osobnikow do kolejnego pokolenia.
+- selekcje elitarna typu `(mu + lambda)`, czyli wybor najlepszych osobnikow
+  z polaczonej populacji rodzicow i dzieci do kolejnego pokolenia.
 
 Algorytm DE wykorzystuje wariant `DE/rand/1/bin`:
 
@@ -48,6 +51,7 @@ Algorytm DE wykorzystuje wariant `DE/rand/1/bin`:
 - tworzony jest wektor mutant przez dodanie wazonej roznicy dwoch wektorow do trzeciego,
 - wykonywane jest krzyzowanie binarne,
 - nowy osobnik zastepuje poprzedniego tylko wtedy, gdy ma nie gorsza wartosc funkcji celu.
+
 
 Raportowanie polega na zapisie historii iteracji do plikow CSV oraz utworzeniu zbiorczego podsumowania wynikow. Porownanie AE i DE jest wykonywane na podstawie najlepszych wynikow uzyskanych dla danej funkcji i liczby wymiarow.
 
@@ -59,7 +63,7 @@ wejscie:
     liczba wymiarow n
     liczba iteracji T
     rozmiar populacji P
-    parametry: rozmiar elity, rozmiar turnieju,
+    parametry: rozmiar turnieju,
                prawdopodobienstwo krzyzowania,
                prawdopodobienstwo mutacji,
                odchylenie standardowe mutacji
@@ -69,10 +73,9 @@ ocen kazdego osobnika funkcja f
 zapisz statystyki iteracji 0
 
 dla iteracji od 1 do T:
-    posortuj populacje wedlug wartosci funkcji celu
-    przenies najlepsze osobniki do nowej populacji
+    utworz pusta populacje dzieci
 
-    dopoki nowa populacja nie ma wymaganego rozmiaru:
+    dopoki populacja dzieci nie ma wymaganego rozmiaru:
         wybierz rodzica A selekcja turniejowa
         wybierz rodzica B selekcja turniejowa
 
@@ -86,10 +89,11 @@ dla iteracji od 1 do T:
                 dodaj losowa wartosc z rozkladu normalnego
 
         ogranicz geny dziecka do zakresu funkcji
-        dodaj dziecko do nowej populacji
+        dodaj dziecko do populacji dzieci
 
-    zastap stara populacje nowa populacja
-    ocen kazdego osobnika funkcja f
+    ocen kazde dziecko funkcja f
+    polacz populacje rodzicow i dzieci
+    wybierz P najlepszych osobnikow jako kolejna populacje
     zapisz najlepsza, srednia i najgorsza wartosc iteracji
 
 zwroc historie statystyk

@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 
-MIN_DIMENSIONS = 3
+MIN_DIMENSIONS = 2
 MAX_DIMENSIONS_EXCLUSIVE = 50
 
 
