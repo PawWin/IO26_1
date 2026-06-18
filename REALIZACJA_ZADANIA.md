@@ -31,9 +31,7 @@ Projekt zostal podzielony na kilka czesci:
 - `visualization` - generowanie wykresow zbieznosci i animacji 3D,
 - `cli` - interfejs uruchamiany z linii polecen.
 
-Implementacje funkcji testowych zostaly przygotowane na podstawie ich implementacji w MATLAB-ie, a nastepnie dostosowane do programu w Pythonie i obslugi dowolnej liczby wymiarow z wymaganego zakresu.
-
-Osobnik jest reprezentowany jako lista liczb rzeczywistych. Dlugosc listy odpowiada liczbie wymiarow zadania.
+Implementacje funkcji testowych zostaly przygotowane na podstawie ich implementacji w MATLAB-ie, a nastepnie dostosowane do obslugi dowolnej liczby wymiarow z wymaganego zakresu.
 
 Algorytm AE wykorzystuje:
 

@@ -1,7 +1,6 @@
 # Algorytmy ewolucyjne: AE vs DE
 
 Implementacja algorytmu ewolucyjnego (AE) oraz ewolucji różnicowej (DE) dla n-wymiarowych funkcji testowych. Program raportuje statystyki dla każdej iteracji i eksportuje interaktywne wizualizacje HTML w Plotly.js.
-Wykres zbieżności zawiera osobne panele dla best fitness, mean fitness oraz worst fitness.
 
 ## Konfiguracja
 
@@ -48,18 +47,6 @@ results/
     rastrigin_de_3d_seed123.html
     simulation_report.html
   summary.csv
-```
-
-Kolumny surowego pliku CSV:
-
-```text
-iteration,best,average,worst,best_vector
-```
-
-Kolumny podsumowującego pliku CSV:
-
-```text
-function,dimensions,algorithm,repeats,best_value,mean_final_value,worst_final_value,seed_start
 ```
 
 ## Funkcje
